@@ -1,0 +1,40 @@
+{
+  "schema": "arcus-mm-live-wire-acceptance-v1",
+  "status": "SOURCE_BUILT_OFFLINE_ONLY_NOT_MAINNET_READY",
+  "provenance": "MODIFIED_SOURCE_RELEASE_BUILD_AND_LOCAL_MOCKS",
+  "binary": {
+    "path": "C:\\Users\\张秀灏\\Documents\\Codex\\2026-10-01\\ban\\outputs\\arcus-tikr-live-ready\\arcus-mm.exe",
+    "sha256": "172C78BDB84F1DDEF5E23EDA6D064139DEFD265D41D8DE5057262B396508C5CF"
+  },
+  "network_scope": {
+    "mainnet_calls": 0,
+    "public_market_calls_during_build_or_mock": 0,
+    "signed_live_orders": 0
+  },
+  "checks": {
+    "cargo_test_arcus_mm": 2,
+    "cargo_test_tikr_arcus": 46,
+    "cargo_release_build": true,
+    "offline_mock_probe": true,
+    "live_without_config_blocked_without_network": true,
+    "modified_source_loopback_wire_acceptance": false,
+    "standardized_spy_replay_parsed": true,
+    "spy_replay_profitability_measured": false,
+    "unsupported_replay_rejected": true
+  },
+  "not_covered": [
+    "SPY own-fill probability and queue position",
+    "SPY account private-channel access and real fees",
+    "modified-source authenticated loopback wire test",
+    "SPY profitability on modified executable",
+    "restart and ambiguous-ack recovery"
+  ],
+  "profitability": "UNKNOWN; source build and synthetic mocks are not profitability evidence",
+  "historical_wire_acceptance": "Arcus_live_wire_acceptance_pre_review.json; it tested a different source binary.",
+  "spy_replay": {
+    "source": "E:\\CryptoResearchDataLake\\bronze\\arcus\\l2\\SPY-USD_full_replay_20261001.ndjson",
+    "result": "2602 books, 403 trades, 2602 decisions; no fills or PnL simulated",
+    "economics": "fill probability 0: no positive-EV candidate; assumed 10% fill and 10% taker exit: no candidate",
+    "output": "E:\\CryptoResearchDataLake\\gold\\arcus\\l2_mm\\SPY-USD_rust_three_level_replay_20261002.json"
+  }
+}

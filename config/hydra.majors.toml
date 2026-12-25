@@ -1,0 +1,190 @@
+# Hydra on the major-cap pairs (BTC, ETH, BNB, SOL, DOGE).
+#
+# Run with:
+#   tikr --config ./config/hydra.majors.toml
+#
+# ─── Strategy summary ──────────────────────────────────────────────────────
+# Hydra plants a passive PostOnly Bid+Ask straddle at `entry_offset_bps`
+# from mid. First leg to fill locks direction; the other leg is cancelled.
+# Held position:
+#   - TP via passive close-side limit at `avg_entry × (1 ± tp_bps_from_avg)`
+#     — refreshed when avg shifts after pyramid / DCA adds. Maker fee.
+#   - SL via IOC at touch when mid drifts `sl_bps_from_first` adverse from
+#     the ORIGINAL first-fill price (never the rolling avg — DCA can't drag
+#     the trigger out indefinitely). Taker fee on the loser.
+#   - Pyramid adds (IOC at touch) on favorable drift bands; DCA adds on
+#     adverse drift bands. Both capped at `max_position_usdt`.
+#
+# ─── Per-symbol entry_offset tuning ────────────────────────────────────────
+# 72h backtest winners with the v2 maker-exit + asymmetric-mult tuning
+# (TP=30, SL=35, pyramid×1.5, dca×0.5):
+#   BNB eo=50, BTC eo=100, DOGE eo=50, ETH eo=50, SOL eo=50.
+# Tighter SL flipped optimal entry-offset to mostly eo=50 (the wider
+# brackets gave fewer fills per unit time — losing the volume game even
+# though per-trade edge was better). BTC stayed at eo=100 because its
+# book is thin enough that eo=50 churns too many losers.
+#
+# ─── Fees ──────────────────────────────────────────────────────────────────
+# Binance Futures USD-M tier 0: 2 bps maker / 5 bps taker. With maker-exit
+# v1, a TP round-trip = 2 + 2 = 4 bps. An SL round-trip = 2 + 5 = 7 bps.
+# v2 winner is tp=30 / sl=35 → win pays 26 bps (TP, maker-maker = 4bps
+# round-trip), loss costs 42 bps (SL, maker-taker = 7bps round-trip) →
+# break-even win rate 62%. The pyramid×1.5 boost on favorable drift
+# bumps the average winning trade's notional, so the realized PnL
+# advantage compounds beyond the bare win-rate math.
+#
+# DCA arm is intentionally disabled (`dca_max_adds = 0`). The
+# 2026-05-24 sweep showed every DCA variant net-negative: when SL is
+# anchored to the first-fill price, adding more notional on adverse
+# drift just enlarges the loss when SL fires. Anchoring SL on rolling
+# avg would let DCA pay off but that's the classic account-killer.
+#
+# ─── Account ───────────────────────────────────────────────────────────────
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+
+# 5 bots × 0.5% margin per bot = 2.5% of margin balance deployed per leg.
+# At wallet=$25k that's $125/leg per bot.
+#
+# notional:max_position ratio = 2.5:10 = 25%. 2026-05-25 full-knob
+# revalidation sweep showed wider band geometry stacks favorably:
+# bigger notional + wider pyramid_step + wider TP/SL + smaller pmult
+# combine to 3.3× the prior tuning's NET ($20.93 vs $6.28 on 13.6h
+# frozen-snapshot data). The 25% ratio works here because pyramid_step
+# is now 150 (vs prior 50) — pyramid 2+ rarely fires, so the
+# knife-edge cap-arithmetic at 25% notional doesn't matter; the
+# strategy is pure straddle+bracket without pyramid spam.
+order_balance_pct = "2"
+
+# 5 bots × 2% per bot = 10% of margin balance allowed at peak position.
+# Drives `max_position_usdt` for any bot that doesn't set it explicitly:
+#   per_bot_max_pos = wallet × margin_multiplier × max_position_pct / 100 / bots
+# At wallet=$25k, 5 bots → $500/bot peak. Scales linearly with wallet.
+max_position_pct = "100"
+
+# key_file = "./keys/binance-testnet.txt"
+
+# ─── BTCUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "ZECUSDC"
+strategy = "hydra"
+
+[bot.hydra]
+entry_offset_bps = 50
+pyramid_step_bps = 150
+pyramid_max_adds = 3
+dca_step_bps = 60
+dca_max_adds = 0
+tp_bps_from_avg = 50
+sl_bps_from_first = 75
+add_cooldown_ms = 1000
+pyramid_size_mult = "0.75"
+dca_size_mult = "0.5"
+
+# # ─── BTCUSDC ───────────────────────────────────────────────────────────────
+# [[bot]]
+# symbol = "BTCUSDC"
+# strategy = "hydra"
+#
+# [bot.hydra]
+# entry_offset_bps = 50
+# pyramid_step_bps = 150
+# pyramid_max_adds = 3
+# dca_step_bps = 60
+# dca_max_adds = 0
+# tp_bps_from_avg = 50
+# sl_bps_from_first = 75
+# add_cooldown_ms = 1000
+# pyramid_size_mult = "0.75"
+# dca_size_mult = "0.5"
+
+
+# ─── ETHUSDC (disabled) ────────────────────────────────────────────────────
+# [[bot]]
+# symbol = "ETHUSDC"
+# strategy = "hydra"
+#
+# [bot.hydra]
+# entry_offset_bps = 50
+# pyramid_step_bps = 150
+# pyramid_max_adds = 3
+# dca_step_bps = 60
+# dca_max_adds = 0
+# tp_bps_from_avg = 50
+# sl_bps_from_first = 75
+# add_cooldown_ms = 1000
+# pyramid_size_mult = "0.75"
+# dca_size_mult = "0.5"
+
+
+# ─── BNBUSDC (disabled) ────────────────────────────────────────────────────
+# [[bot]]
+# symbol = "BNBUSDC"
+# strategy = "hydra"
+#
+# [bot.hydra]
+# entry_offset_bps = 50
+# pyramid_step_bps = 150
+# pyramid_max_adds = 3
+# dca_step_bps = 60
+# dca_max_adds = 0
+# tp_bps_from_avg = 50
+# sl_bps_from_first = 75
+# add_cooldown_ms = 1000
+# pyramid_size_mult = "0.75"
+# dca_size_mult = "0.5"
+
+
+# ─── SOLUSDC (disabled) ────────────────────────────────────────────────────
+# [[bot]]
+# symbol = "SOLUSDC"
+# strategy = "hydra"
+#
+# [bot.hydra]
+# entry_offset_bps = 50
+# pyramid_step_bps = 150
+# pyramid_max_adds = 3
+# dca_step_bps = 60
+# dca_max_adds = 0
+# tp_bps_from_avg = 50
+# sl_bps_from_first = 75
+# add_cooldown_ms = 1000
+# pyramid_size_mult = "0.75"
+# dca_size_mult = "0.5"
+
+
+# ─── DOGEUSDC (disabled) ───────────────────────────────────────────────────
+# [[bot]]
+# symbol = "DOGEUSDC"
+# strategy = "hydra"
+#
+# [bot.hydra]
+# entry_offset_bps = 50
+# pyramid_step_bps = 150
+# pyramid_max_adds = 3
+# dca_step_bps = 60
+# dca_max_adds = 0
+# tp_bps_from_avg = 50
+# sl_bps_from_first = 75
+# add_cooldown_ms = 1000
+# pyramid_size_mult = "0.75"
+# dca_size_mult = "0.5"
+
+
+# ─── Defaults reference (commented) ────────────────────────────────────────
+# Every Hydra knob with its default value, for experimentation. The
+# blocks above set what's worth setting; this lists what you could also
+# tune.
+#
+# [bot.hydra]
+# notional               # required (per straddle leg + per add, USDC)
+# entry_offset_bps = 100 # straddle distance from mid
+# pyramid_step_bps = 50  # favorable-drift band → pyramid add
+# pyramid_max_adds = 2   # 0 disables pyramid arm
+# dca_step_bps     = 60  # adverse-drift band → DCA add
+# dca_max_adds     = 1   # 0 disables DCA arm
+# tp_bps_from_avg  = 30  # TP target offset from rolling avg_entry
+# sl_bps_from_first= 60  # SL offset from ORIGINAL first-fill price
+# max_position_usdt= 0   # 0 falls back to account-level cap
+# add_cooldown_ms  = 1000# min elapsed between adds

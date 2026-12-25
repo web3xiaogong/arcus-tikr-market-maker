@@ -1,0 +1,39 @@
+# ─── Account ───────────────────────────────────────────────────────────────
+[account]
+# "futures-testnet" | "futures-mainnet"
+env = "futures-testnet"
+
+
+
+[[bot]]
+symbol = "DOGEUSDT"
+strategy = "simple-gap"
+[bot.simple_gap]
+gap_bps = 6
+notional = 5
+
+
+[[bot]]
+symbol = "HYPERUSDT"
+strategy = "simple-gap"
+[bot.simple_gap]
+gap_bps = 6
+notional = 5
+
+
+[[bot]]
+symbol = "PROMPTUSDT"
+strategy = "simple-gap"
+[bot.simple_gap]
+gap_bps = 6
+notional = 5
+
+
+# ─── SimpleGap template (uncomment to use) ─────────────────────────────────
+#
+# [[bot]]
+# symbol   = "BTCUSDT"
+#
+# [bot.simple_gap]
+# # notional = 25   # fiat $ per order
+# # gap_bps  = 4    # fixed distance from mid; adds one pair after every fill

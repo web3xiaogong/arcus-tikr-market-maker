@@ -1,0 +1,161 @@
+{
+  "schema": "arcus-mm-live-wire-acceptance-v1",
+  "status": "PASS",
+  "provenance": "SYNTHETIC_LOCAL_WIRE_NOT_MAINNET",
+  "network_scope": {
+    "rest_host": "127.0.0.1",
+    "ws_host": "127.0.0.1",
+    "mainnet_calls": 0,
+    "MAINNET_CALLS": 0,
+    "synthetic_private_seed": true
+  },
+  "binary": {
+    "path": "C:\\Users\\\u5f20\u79c0\u704f\\Documents\\Codex\\2026-10-01\\ban\\outputs\\arcus-mm.exe",
+    "sha256": "502651cbcc05fb278bd7f3491d07f77b9e7f67ff4fdc17fd3eab86e09dbd898a"
+  },
+  "checks": {
+    "all_rest_calls_loopback": true,
+    "required_rest_preflight_and_reconciliation": true,
+    "all_private_and_market_subscriptions_acked": true,
+    "deadman_armed_before_quote": true,
+    "signed_alo_non_reduce_only_quote": true,
+    "partial_fill_reconciled_to_nonflat_position": true,
+    "same_order_modified_after_book_move": true,
+    "signed_rpc_signatures_verified": true,
+    "shutdown_cancel_submitted": true,
+    "exit_reconciled_open_order_snapshot": true,
+    "l2_sequence_gaps_zero": true,
+    "cli_exit_code_zero": true
+  },
+  "fixture_partial_fill": {
+    "tradeId": "synthetic-partial-fill-1",
+    "side": "BUY",
+    "price": "83915.9",
+    "quantity": "0.0001",
+    "remainingSize": "0.0001",
+    "netPosition": "0.0001"
+  },
+  "rest_request_counts": {
+    "/v1/markets": 1,
+    "/v1/apiKeys": 1,
+    "/v1/time": 1,
+    "/v1/account": 10,
+    "/v1/positions": 10,
+    "/v1/openOrders": 10,
+    "/v1/fills": 10,
+    "/v1/account/stats": 1,
+    "/v1/order/wire-order-1": 1
+  },
+  "ws_subscriptions": [
+    "l2OrderbookUpdates",
+    "orders",
+    "positions",
+    "trades",
+    "userFills"
+  ],
+  "signed_ws_methods": [
+    {
+      "method": "scheduleCancel",
+      "status": 202,
+      "clientId": null,
+      "timeInForce": null,
+      "reduceOnly": null
+    },
+    {
+      "method": "scheduleCancel",
+      "status": 202,
+      "clientId": null,
+      "timeInForce": null,
+      "reduceOnly": null
+    },
+    {
+      "method": "placeOrder",
+      "status": 202,
+      "clientId": "arcus-mm-1790911052666016600",
+      "timeInForce": "ALO",
+      "reduceOnly": false
+    },
+    {
+      "method": "modifyOrder",
+      "status": 202,
+      "clientId": "arcus-mm-1790911052666016600",
+      "timeInForce": "ALO",
+      "reduceOnly": false
+    },
+    {
+      "method": "cancelOrder",
+      "status": 202,
+      "clientId": "arcus-mm-1790911052666016600",
+      "timeInForce": null,
+      "reduceOnly": null
+    }
+  ],
+  "rpc_signature_verification_count": 5,
+  "cli_summary": {
+    "reason": "duration_complete",
+    "decisions": 5,
+    "signed_submissions": 2,
+    "final_net_position": "0.0001",
+    "ledger_reconciled": true,
+    "reconciliations": 10,
+    "status": "POSITION_REMAINS"
+  },
+  "cli_audit_summary": [
+    {
+      "kind": "QUOTE_DECISION",
+      "sequence": 100,
+      "bid_block": "rolling volatility unavailable",
+      "ask_block": "rolling volatility unavailable"
+    },
+    {
+      "kind": "QUOTE_DECISION",
+      "sequence": 101,
+      "bid_block": "rolling volatility unavailable",
+      "ask_block": "rolling volatility unavailable"
+    },
+    {
+      "kind": "QUOTE_DECISION",
+      "sequence": 102,
+      "bid_block": "bounded passive probe; fill probability and expected EV UNKNOWN",
+      "ask_block": "bounded passive probe; fill probability and expected EV UNKNOWN"
+    },
+    {
+      "kind": "ALO_SUBMITTED",
+      "client_id": "arcus-mm-1790911052666016600",
+      "purpose": "BoundedPassiveProbe",
+      "side": "BUY",
+      "price": "83915.9",
+      "quantity": "0.0002",
+      "expected_net_bps": null,
+      "ev_status": "UNKNOWN"
+    },
+    {
+      "kind": "QUOTE_DECISION",
+      "sequence": 103,
+      "bid_block": "bounded passive probe; fill probability and expected EV UNKNOWN",
+      "ask_block": "bounded passive probe; fill probability and expected EV UNKNOWN"
+    },
+    {
+      "kind": "QUOTE_DECISION",
+      "sequence": 104,
+      "bid_block": "bounded passive probe; fill probability and expected EV UNKNOWN",
+      "ask_block": "bounded passive probe; fill probability and expected EV UNKNOWN"
+    },
+    {
+      "kind": "ALO_MODIFY_SUBMITTED",
+      "client_id": "arcus-mm-1790911052666016600",
+      "new_price": "83934.4"
+    }
+  ],
+  "cli_exit_code": 0,
+  "fixture_errors": [],
+  "phase_error": null,
+  "not_covered": [
+    "429 retry behavior",
+    "ambiguous ACK/order-history recovery",
+    "process restart recovery",
+    "real account access or fills",
+    "profitability and queue position"
+  ],
+  "evidence_note": "Synthetic account, book, fills, fees, and order responses exist only in this loopback fixture."
+}

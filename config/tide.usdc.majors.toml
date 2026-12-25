@@ -1,0 +1,82 @@
+# ─── Tide on USDC majors — MAINNET ────────────────────────────────────────
+#
+# 4 bots: NEARUSDC, ZECUSDC, WLDUSDC, SUIUSDC. Tide = single-touch wide-step
+# spread scalp. USDC promo (0 bps maker).
+#
+# Lineup rotated 2026-05-28 to match wave.usdc.majors.toml: SOL/BNB/DOGE
+# swapped for higher-volatility USDC perps (NEAR/BCH/WLD) closer to ZEC's
+# profile. Selected by realized volatility + volume. NONE backtested on these
+# names — unvalidated; higher vol means a single-touch lvl1 grid (no hard cap)
+# can build more inventory on one-way moves than the SOL figures below.
+#
+# Config from the 54h SOL snapshot sweep (2026-05-28): single level (lvl1) +
+# wide 20 bps inner/step was by far the best tide variant — on SOL it printed
+# net +$1,786 / 53.8h ($20k bal, $200/order, queue-priority-respected),
+# extrapolating to ~+119%/mo. The single-level wide scalp keeps almost no
+# standing inventory (peak was mostly turnover, clean unrealized) — the
+# opposite of deep grids, which bury capital and bleed.
+#
+# Key tuning facts:
+#   - lvl1 ≫ lvl10: single-touch keeps inventory lean; deep grids accumulate.
+#   - Tide needs a WIDE step. step≤10 bps churns into losses (step5/lvl10 =
+#     −28%/mo); the edge only appears at 15-20 bps.
+#   - close-on-fill and adaptive bps removed; grid-only mode with fixed spreads.
+#
+# CAVEATS: single 54h window, one symbol tuned (SOL). +119%/mo is one
+# regime's extrapolation, NOT a forecast — validate live and across windows.
+# BTC excluded (0.001 lot ≈ $100/order, too large for a small account).
+#
+# Pre-flight:
+#   1. TIKR_BINANCE_ENABLE_MAINNET=1
+#   2. .env with TIKR_BINANCE_FUTURES_API_KEY / _API_SECRET
+#   3. Funded USDC balance in Futures wallet
+#   4. Confirm USDC maker fee still 0 bps at binance.com/en/fee/futureFee
+
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "1"
+max_position_pct = "100"
+leverage = 5
+
+# ─── NEARUSDC ($5 floor) ──────────────────────────────────────────────────
+# Replaces SOLUSDC. ~19% 24h range, ~$42M vol — most ZEC-like. Unvalidated.
+[[bot]]
+symbol = "NEARUSDC"
+strategy = "tide"
+[bot.tide]
+grid_levels = 1
+step_bps = 20
+prune_stragglers = true
+
+# ─── ZECUSDC ($5 floor) ───────────────────────────────────────────────────
+# NOT backtested — no ZEC snapshot; running on the winning params unvalidated.
+[[bot]]
+symbol = "ZECUSDC"
+strategy = "tide"
+[bot.tide]
+grid_levels = 1
+step_bps = 20
+prune_stragglers = true
+
+# ─── WLDUSDC ──────────────────────────────────────────────────────────────
+# Replaces DOGEUSDC. Highest vol of the set (~28% range, ~$21M vol) → highest
+# reward but highest pile risk on one-way moves; watch closely. Unvalidated.
+[[bot]]
+symbol = "WLDUSDC"
+strategy = "tide"
+[bot.tide]
+grid_levels = 1
+step_bps = 20
+prune_stragglers = true
+
+# ─── SUIUSDC ($5 floor) ───────────────────────────────────────────────────
+# Replaces BCHUSDC (BCH lagged — 24h range was down-trend, not chop). SUI:
+# ZEC-like vol (~12% range) + strong liquidity (~$19M). Unvalidated.
+[[bot]]
+symbol = "SUIUSDC"
+strategy = "tide"
+[bot.tide]
+grid_levels = 1
+step_bps = 20
+prune_stragglers = true

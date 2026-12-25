@@ -1,0 +1,21 @@
+[package]
+name = "tikr-core"
+description = "Core types vocabulary for the tikr market-making engine"
+keywords = ["trading", "market-making", "crypto", "quant"]
+categories = ["finance"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+readme.workspace = true
+
+[dependencies]
+rust_decimal = "1"
+serde = { version = "1", features = ["derive"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+serde_json = "1"

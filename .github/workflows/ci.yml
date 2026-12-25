@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: '-D warnings'
+  RUST_BACKTRACE: 1
+  # Opt JS-based actions into Node 24 ahead of the GH default flip
+  # (June 2026) so upstream incompatibilities surface early. Mirrors
+  # the hjkl / krypt env baseline.
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+
+jobs:
+  warning:
+    name: financial-risk warning present
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # Sentinels are stable phrases unique to the warning block. Any
+      # rewording must keep them. Fail-fast: all downstream jobs depend on
+      # this so a stripped warning blocks fmt/clippy/test/etc.
+      - name: README has financial-risk warning
+        run: grep -F 'READ THIS FIRST — FINANCIAL RISK WARNING' README.md
+      - name: README has user-liability clause
+        run: grep -F 'You are 100% responsible' README.md
+      - name: LICENSE has financial-risk warning
+        run: grep -F 'FINANCIAL RISK WARNING — READ FIRST' LICENSE
+      - name: LICENSE has user-liability clause
+        run: grep -F 'YOU ARE 100% RESPONSIBLE' LICENSE
+
+  fmt:
+    name: cargo fmt --check
+    needs: warning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          components: rustfmt
+          cache: false
+      - run: rustup update --no-self-update stable
+      - run: cargo fmt --all -- --check
+
+  clippy:
+    name: cargo clippy (${{ matrix.os }})
+    needs: warning
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          components: clippy
+          cache: false
+      - run: rustup update --no-self-update stable
+      - uses: Swatinem/rust-cache@v2
+      - run:
+          cargo clippy --all-targets --all-features --workspace -- -D warnings
+
+  test:
+    name: cargo test (${{ matrix.os }})
+    needs: warning
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          cache: false
+      - run: rustup update --no-self-update stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+      - run: cargo nextest run --workspace --all-features
+      - run: cargo test --doc --workspace --all-features
+
+  deny:
+    name: cargo-deny
+    needs: warning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  machete:
+    name: cargo-machete
+    needs: warning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: bnjbvr/cargo-machete@main
+
+  launcher-shellcheck:
+    name: launcher shell syntax check
+    needs: warning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: bash -n run
+        run: bash -n run

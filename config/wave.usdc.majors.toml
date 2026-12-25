@@ -1,0 +1,113 @@
+# ─── Wave on USDC majors — MAINNET ────────────────────────────────────────
+#
+# 4 bots: NEARUSDC, ZECUSDC, WLDUSDC, SUIUSDC. Wave = frozen fixed-step
+# lattice + round-trip refill. USDC promo (0 bps maker).
+#
+# Lineup rotated 2026-05-28: SOL/BNB/DOGE (low vol, weak performers) swapped
+# for higher-volatility USDC perps that resemble ZEC's profile (high realized
+# range + liquidity → more grid oscillation). Selection by volatility +
+# volume, NOT spread (the fixed lattice ignores the live touch). NONE of the
+# new names are backtested — same unvalidated posture as ZEC; watch the first
+# live sessions, and note higher vol means higher peak inventory than the SOL
+# figures below.
+#
+# Refill fires when EITHER a both-sides round-trip completes (bid AND ask
+# each drained ≥ refill_threshold) OR one whole side is empty (re-arm after
+# a one-sided sweep — integral, not optional). Lattice never recenters; the
+# active window slides over the fixed grid and prunes the tail.
+#
+# Geometry knobs: `step_bps` = spacing between levels; `inner_steps` = dead-zone
+# in STEPS (mid → first order = inner_steps × step), matching Tide. 0 = at touch.
+# The lattice is UNIFORM (constant spacing); a progressive/widening lattice was
+# tried and removed (misaligns on trends once price leaves the frozen origin,
+# and the re-center fix destroys the grid's buy-low/sell-high edge).
+#
+# Tuned 2026-05-29/30 on the real ~54h DOGE + SOL snapshots (maker 0 / taker 0
+# USDC promo, $600 @ 1% ≈ $6/order, 5x). Current config:
+# levels=4 / refill_threshold=2 / step_bps=5 / inner_steps=1 (uniform).
+#   DOGE 54h: NET +3.59 (realized +7.15, unreal -3.30), peak ~$653
+#   SOL  54h: NET +3.86 (realized +6.21, unreal -1.98), peak ~$617
+# Findings:
+#   - FEWER levels + faster refill (4 / rt=2) concentrates capital in the
+#     high-fill inner band and banks more round-trips than the old 10 / rt=9.
+#   - CAVEAT: validated on DOGE + SOL only; the live names (NEAR/ZEC/WLD/SUI)
+#     are NOT backtested on this config. Watch first live sessions.
+#
+# BTC EXCLUDED: 0.001 BTC lot ≈ $100/order, peaks ~$3k inventory — exceeds a
+# $600 @ 5x account's capacity. Do not add BTCUSDC here.
+#
+# RISK ($600 @ 5x): worst per-market peak in the 72h backtest ~$953 at
+# $10/order → ~$570 at this account's ~$6/order → ~$114 margin at 5x. A ~19%
+# adverse move on that ≈ $108 loss. Wave still has NO hard cap and adds into
+# a trend, but the wide step keeps the excursion survivable. Watch sustained
+# one-way moves; size so summed peaks stay well under buying power.
+#
+# Pre-flight:
+#   1. TIKR_BINANCE_ENABLE_MAINNET=1
+#   2. .env with TIKR_BINANCE_FUTURES_API_KEY / _API_SECRET
+#   3. Funded USDC balance in Futures wallet
+#   4. Confirm USDC maker fee still 0 bps at binance.com/en/fee/futureFee
+
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "1"
+max_position_pct = "100"
+leverage = 5
+# Inventory-aware order-size boost (off). Scales the inventory-reducing side's
+# order size up on a curve as |pos| nears the cap: 1 + (pct/100)·(|pos|/cap)^curve.
+# OFF by default — latency-on backtests show it cuts net in normal regimes and
+# barely moves peak (the cap already binds); it's a trend hedge, not an edge.
+inventory_boost_pct = "0"
+inventory_boost_curve = "1"
+
+# ─── NEARUSDC ($5 floor) ──────────────────────────────────────────────────
+# Replaces SOLUSDC. ~19% 24h range, ~$42M vol — most ZEC-like (high vol +
+# liquid). Unvalidated.
+[[bot]]
+symbol = "NEARUSDC"
+strategy = "wave"
+[bot.wave]
+levels = 4
+round_trips = 2
+steps_bps = 5
+steps_inner = 1
+
+# ─── ZECUSDC ($5 floor) ───────────────────────────────────────────────────
+# Swapped in for ETHUSDC (ETH min notional ~$20 on USDC perps, too large for
+# this account). NOT backtested — no ZEC snapshot; running on the winning
+# params unvalidated, watch first live session.
+[[bot]]
+symbol = "ZECUSDC"
+strategy = "wave"
+[bot.wave]
+levels = 4
+round_trips = 2
+steps_bps = 5
+steps_inner = 1
+
+# ─── WLDUSDC ──────────────────────────────────────────────────────────────
+# Replaces DOGEUSDC. Highest vol of the set (~28% 24h range, ~$21M vol) →
+# highest reward but also highest inventory/pile risk on one-way moves. Watch
+# closely. Unvalidated.
+[[bot]]
+symbol = "WLDUSDC"
+strategy = "wave"
+[bot.wave]
+levels = 4
+round_trips = 2
+steps_bps = 5
+steps_inner = 1
+
+# ─── SUIUSDC ($5 floor) ───────────────────────────────────────────────────
+# Replaces BCHUSDC (BCH lagged — its 24h range was a down-trend, not chop, so
+# little wave oscillation). SUI: ZEC-like vol (~12% range) + strong liquidity
+# (~$19M). Unvalidated.
+[[bot]]
+symbol = "SUIUSDC"
+strategy = "wave"
+[bot.wave]
+levels = 4
+round_trips = 2
+steps_bps = 5
+steps_inner = 1

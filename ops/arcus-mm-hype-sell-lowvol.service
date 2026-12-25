@@ -1,0 +1,23 @@
+[Unit]
+Description=Arcus HYPE low-volatility passive market maker
+After=docker.service network-online.target
+Wants=docker.service network-online.target
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/arcus-mm-2
+ExecStartPre=/usr/bin/docker compose --env-file .env.arcus-runtime -f compose.aws-acceptance.yml config --quiet
+ExecStart=/usr/bin/docker compose --env-file .env.arcus-runtime -f compose.aws-acceptance.yml run --rm --no-deps -e ARCUS_MM_ENTRY_SIDES=SELL -e ARCUS_MM_MAX_ENTRY_VOLATILITY_1S_BPS=0.6 -e ARCUS_MM_PASSIVE_EXIT_TARGET_BPS=2 arcus-mm-sol live
+Restart=on-failure
+RestartSec=30s
+TimeoutStartSec=infinity
+TimeoutStopSec=75s
+KillMode=mixed
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+services:
+  arcus-mm-sol:
+    image: ${ARCUS_MM_IMAGE:?set ARCUS_MM_IMAGE in .env.arcus-runtime}
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      - ./data:/data
+      - ./secrets/seed.hex:/run/secrets/seed.hex:ro
+    env_file:
+      - .env.arcus-runtime
+    environment:
+      ARCUS_MM_SIGNING_SEED_FILE: /run/secrets/seed.hex
+      CRYPTO_RESEARCH_DATA_ROOT: /data
+    command: ["live", "--duration-secs", "360"]
+    restart: "no"
+    stop_grace_period: 45s
+    mem_limit: 512m
+    pids_limit: 64
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"

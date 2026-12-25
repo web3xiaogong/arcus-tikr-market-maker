@@ -1,0 +1,43 @@
+# ─── Tide BTCUSDC solo — MAINNET ────────────────────────────────────
+#
+# Single-symbol Tide on BTCUSDC. Same sizing as the SS BTCUSDC
+# solo config:
+#   order_balance_pct = 10  (10% of wallet per order)
+#   max_position_pct  = 100 (full wallet as inventory cap)
+#
+# Uses auto-rotation manager with a single-symbol allowlist so bot
+# lifecycle (cancel + flatten on shutdown) is handled by the same code
+# path as the multi-symbol USDC config.
+#
+# Pre-flight:
+#   1. TIKR_BINANCE_ENABLE_MAINNET=1
+#   2. .env with TIKR_BINANCE_FUTURES_API_KEY / _API_SECRET
+#   3. Funded USDC balance in Futures wallet
+#   4. Confirm USDC maker fee still 0 bps at binance.com/en/fee/futureFee
+
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "10"
+max_position_pct = "100"
+leverage = 5
+
+[tide_auto]
+enabled = true
+quote_asset = "USDC"
+
+# Single-symbol allowlist — bypasses tick + volume filters.
+symbols_allowlist = ["BTCUSDC"]
+
+# Ignored when allowlist is set.
+min_tick_bps = "0"
+min_volume_usdt = "5000000"
+recheck_interval_secs = 60
+
+# Lattice geometry in bps — inner self-spread gap AND level spacing.
+# BTCUSDC at $76k has tick = 0.013 bps; the bot widens its own quotes
+# to this gap when the book is tighter, and spaces grid levels this far.
+step_bps = 1
+
+# Grid depth — N orders per side spaced step_bps apart.
+grid_levels = 6

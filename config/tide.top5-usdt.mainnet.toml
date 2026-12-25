@@ -1,0 +1,50 @@
+# ─── Tide on top-5 USDC perps by volume — MAINNET ─────────────────────────
+#
+# 5 fixed bots — Binance USD-M USDC-margined perps ranked by 24h quote
+# volume (snapshot 2026-05-27, refresh allowlist periodically).
+#
+# Tide knobs:
+#   min_self_spread_bps = 20  — synth 20 bps spread floor
+#   grid_step_bps       = 10  — 10 bps between lattice slots
+#   grid_levels         = 6   — 6 orders per side
+#
+# Pre-flight:
+#   1. TIKR_BINANCE_ENABLE_MAINNET=1
+#   2. .env with TIKR_BINANCE_FUTURES_API_KEY / _API_SECRET
+#   3. Funded USDC balance in Futures wallet
+
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "1"
+max_position_pct = "100"
+leverage = 5
+
+[tide_auto]
+enabled = true
+quote_asset = "USDC"
+
+# Top-5 by 24h quote volume (snapshot 2026-05-27 from /fapi/v1/ticker/24hr).
+# Allowlist mode bypasses min_tick_bps + min_volume_usdt filters.
+symbols_allowlist = [
+  "BTCUSDC",  # $12.6B / 24h
+  "ETHUSDC",  # $9.0B
+  "HYPEUSDC", # $1.8B
+  "ZECUSDC",  # $1.6B
+  "SOLUSDC",  # $1.5B
+]
+
+# Ignored when symbols_allowlist set, kept for reference.
+min_tick_bps = "0"
+min_volume_usdt = "100000000"
+
+recheck_interval_secs = 60
+
+# Lattice geometry in bps — inner self-spread gap AND level spacing
+# (unified from the old 8/10 split → 10). At BNB-discounted maker rates
+# (~3.6 bps RT) this clears fees plus slippage on tight-tick majors.
+step_bps = 10
+
+# 3 levels per side — depth so each leg of the ladder can absorb
+# a fast move before all slots fill on one side.
+grid_levels = 3

@@ -1,0 +1,16 @@
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "1"
+max_position_pct = "0"
+leverage = 10
+
+[[bot]]
+symbol = "BTCUSDC"
+strategy = "tide"
+
+[bot.tide]
+grid_levels = 10
+inner_steps = 1
+step_bps = 5
+chase = true

@@ -1,0 +1,188 @@
+# ─── SpreadScalp on USDC majors — MAINNET ──────────────────────────────────
+#
+# 11 fixed bots — knob set copied from `config/spread-scalp.majors.toml`
+# (testnet winner). Per its header note, mainnet majors spread is 0.5-2 bps
+# vs testnet's 5-20, so min_spread_bps below WILL gate most of the time on
+# tight markets — accepting low fill rate to avoid adverse-selection drag.
+#
+# Removed: take_profit_bps, stop_loss_bps, adverse_window_ms (EMA),
+# strict_touch_quotes. A/B testing showed TP/SL/adverse-EMA flipped
+# sign-negative. Time+drift adverse-stop replaces the EMA tracker.
+#
+# Pre-flight:
+#   1. TIKR_BINANCE_ENABLE_MAINNET=1
+#   2. .env with TIKR_BINANCE_FUTURES_API_KEY / _API_SECRET
+#   3. Funded USDC balance in Futures wallet
+#   4. Confirm USDC maker fee still 0 bps at binance.com/en/fee/futureFee
+
+[account]
+env = "futures-mainnet"
+asset = "USDC"
+order_balance_pct = "1"
+max_position_pct = "100"
+leverage = 5
+
+# ─── BTCUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "BTCUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── ETHUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "ETHUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── BNBUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "BNBUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── SOLUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "SOLUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── XRPUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "XRPUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── DOGEUSDC ──────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "DOGEUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── ADAUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "ADAUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── AVAXUSDC ──────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "AVAXUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── LINKUSDC ──────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "LINKUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── SUIUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "SUIUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
+
+# ─── ARBUSDC ───────────────────────────────────────────────────────────────
+[[bot]]
+symbol = "ARBUSDC"
+strategy = "spread-scalp"
+[bot.spread_scalp]
+min_spread_bps = 0
+quote_offset_ticks = 1
+requote_interval_ms = 500
+reject_cooldown_ms = 500
+price_tolerance_ticks = 0
+strict_touch_quotes = false
+# adverse_stop_after_secs = 120
+# adverse_stop_drift_bps = 30
+close_side_always_quotes = true
